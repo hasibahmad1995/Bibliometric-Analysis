@@ -6,6 +6,7 @@ matplotlib.use('Agg')  # charts are drawn on Flask worker threads, so no GUI bac
 import pandas as pd
 from flask import Flask, render_template, request
 
+from utils.data_cleaning import drop_exact_duplicates
 from utils.exploratory_data_analysis import eda
 from utils.social_network import build_network_data
 from utils.visualization.network_visu import network_visu
@@ -53,9 +54,11 @@ def load_data():
             'Missing data file(s) in database/: ' + ', '.join(missing) + '\n'
             "See README.md, section 'Getting the data'.")
 
-    literature_data = pd.read_csv(os.path.join(DATA_DIR, 'literature_data.csv'), encoding='utf-8')
-    author_data = pd.read_csv(os.path.join(DATA_DIR, 'author_data.csv'), encoding='utf-8')
-    author_publication_data = pd.read_csv(os.path.join(DATA_DIR, 'author_publication_data.csv'), encoding='utf-8')
+    literature_data, author_data, author_publication_data = drop_exact_duplicates(
+        pd.read_csv(os.path.join(DATA_DIR, 'literature_data.csv'), encoding='utf-8'),
+        pd.read_csv(os.path.join(DATA_DIR, 'author_data.csv'), encoding='utf-8'),
+        pd.read_csv(os.path.join(DATA_DIR, 'author_publication_data.csv'), encoding='utf-8'),
+    )
 
 
 os.makedirs(VISION_DIR, exist_ok=True)

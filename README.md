@@ -50,7 +50,7 @@ The dataset is **not** included in this repository. It is an export from [Scopus
 
 The app reads three CSV files from `database/`, all UTF-8:
 
-**`literature_data.csv`**, one row per paper
+**`literature_data.csv`**, one row per paper (19,262 papers)
 
 | Column | Meaning |
 |---|---|
@@ -65,7 +65,7 @@ The app reads three CSV files from `database/`, all UTF-8:
 | `References` | Cited references, `;`-separated |
 | `Influence Factor` | Numeric per-paper score used to rank papers. It correlates with `Cited by` but is a derived value, not a Scopus export field |
 
-**`author_data.csv`**, one row per author
+**`author_data.csv`**, one row per author and affiliation (72,379 authors; an author who listed several affiliations or name spellings has several rows)
 
 | Column | Meaning |
 |---|---|
@@ -85,11 +85,12 @@ The app reads three CSV files from `database/`, all UTF-8:
 
 The script that produced these three files from a raw Scopus export is not in this repository, and these points were not recorded:
 
-- **Search query and date range.** The exact query was not saved. The data covers data science and machine learning (the most common author keywords are "machine learning", "data science", "artificial intelligence" and "deep learning"), with publication years 1974 to 2024. 2024 is only partly covered (12 papers).
-- **`Influence Factor`.** The formula was not saved. In the data it is a numeric value per paper (median 1, maximum about 899) that tracks `Cited by` closely (correlation about 0.78) and is not constant within a journal, so it appears to be derived from citations.
+- **Search query and date range.** The exact query was not saved. The data covers data science and machine learning (the most common author keywords are "machine learning", "data science", "artificial intelligence" and "deep learning"), with publication years 1974 to 2024. 2024 is only partly covered (9 papers).
+- **`Influence Factor`.** The formula was not saved. In the data it is a numeric value per paper (median 1, maximum about 899) that tracks `Cited by` closely (correlation about 0.79) and is not constant within a journal, so it appears to be derived from citations.
+- **`country`.** It looks like the last comma-separated part of the affiliation string. As a result it is noisy: it contains some company names and city names, and a few small territories (Singapore, Hong Kong, Malta, Bahrain, Macao) are not on the bundled 110m map. Rows whose country is not on the map are simply left off the heat map.
+- **Repeated rows.** All three files contain exact copies of rows: 5,931 of the 25,193 paper rows, 29,785 of the 111,108 author rows and 26,077 of the 111,295 author-paper links. The app removes exact copies when it loads the data (`utils/data_cleaning.py`), so each paper, author row and link is counted once.
 
 If you rebuild the dataset, record the query, the date and the method here.
-- **`country`.** It looks like the last comma-separated part of the affiliation string. As a result it is noisy: it contains some company names and city names, and a few small territories (Singapore, Hong Kong, Malta, Bahrain, Macao) are not on the bundled 110m map. Rows whose country is not on the map are simply left off the heat map.
 
 ## Running tests
 
@@ -107,6 +108,7 @@ app.py                         Flask routes and in-memory search
 tests/                         pytest tests for the counting and network code
 utils/
   exploratory_data_analysis.py runs the six charts
+  data_cleaning.py             removes repeated rows when the data is loaded
   social_network.py            keyword / reference co-occurrence counting
   visualization/
     author_analysis.py         affiliation, productivity and world-map charts

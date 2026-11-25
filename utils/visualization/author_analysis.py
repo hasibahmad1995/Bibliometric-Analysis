@@ -2,6 +2,7 @@ import os
 
 import geopandas as gpd
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 
 # Natural Earth 110m countries (public domain); geopandas >= 1.0 no longer bundles it.
 WORLD_SHAPEFILE = os.path.abspath(os.path.join(
@@ -48,14 +49,20 @@ def AuthorProductivity(author_data, author_publication_data, top_n, savePath):
     author_productivity = author_productivity.sort_values(by='Publication Count', ascending=False)
     # print(author_productivity)
 
-    top_affiliations = author_productivity.head(top_n)
+    top_authors = author_productivity.head(top_n)
 
-    merged_data = top_affiliations.merge(author_data, on='Author(s) ID', how='left')
+    # An author can have several rows (one per affiliation or name spelling); use one name per author.
+    names = author_data.drop_duplicates('Author(s) ID')[['Author(s) ID', 'Author Name']]
+    merged_data = top_authors.merge(names, on='Author(s) ID', how='left')
 
+    # Plot by position so two different authors with the same name get separate bars.
+    positions = range(len(merged_data))
     plt.figure(figsize=(12, 6))
-    plt.bar(merged_data['Author Name'], merged_data['Publication Count'], color='skyblue')
+    plt.bar(positions, merged_data['Publication Count'], color='skyblue')
+    plt.xticks(positions, merged_data['Author Name'])
     plt.xlabel('Author Name')
     plt.ylabel('Publication Count')
+    plt.gca().yaxis.set_major_locator(MaxNLocator(integer=True))  # counts are whole papers
     plt.title('Publication Count by Author')
     plt.xticks(rotation=45, ha='right')
     plt.tight_layout()

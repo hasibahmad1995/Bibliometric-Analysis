@@ -2,19 +2,29 @@ from matplotlib import pyplot as plt
 import seaborn as sns
 from matplotlib.colors import LinearSegmentedColormap
 
+def shorten(text, max_length=60):
+    """Cut text to max_length characters, ending with '...' when it was cut."""
+    text = str(text)
+    return text if len(text) <= max_length else text[:max_length - 3].rstrip() + '...'
+
+
 def influence_factor_rank(top_n, literature_data, savePath):
     top_ten_influence = literature_data.sort_values(by='Influence Factor', ascending=False).head(top_n)
 
     colors = [(0.40, 0.85, 0.50), (1.0, 0.38, 0.45)]
     gradient = LinearSegmentedColormap.from_list('CustomGradient', colors, N=len(top_ten_influence))
 
-    plt.figure(figsize=(10, 6))
-    bars = plt.barh(top_ten_influence['Title'], top_ten_influence['Influence Factor'],
-                    color=[gradient(i / len(top_ten_influence)) for i in range(len(top_ten_influence))])
+    # Plot by position so two papers with the same title get separate bars.
+    positions = range(len(top_ten_influence))
+    plt.figure(figsize=(12, 6))
+    plt.barh(positions, top_ten_influence['Influence Factor'],
+             color=[gradient(i / len(top_ten_influence)) for i in range(len(top_ten_influence))])
+    plt.yticks(positions, [shorten(title) for title in top_ten_influence['Title']])
     plt.xlabel('Influence Factor')
     plt.ylabel('Paper Title')
     plt.title('Top {} Papers by Influence Factor'.format(top_n))
     plt.gca().invert_yaxis()
+    plt.tight_layout()  # keep the long title labels inside the image
     plt.savefig(savePath)
     plt.close()
 
